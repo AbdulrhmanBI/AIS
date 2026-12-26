@@ -87,6 +87,7 @@ body{font-size:15.5px}.wrap{padding:12px 10px 70px}
 <div class="ttl">Sources</div><div class="chips" id="srcs"></div>
 <div class="row"><label class="note">Questions:</label><select id="cnt"></select>
 <label class="note ow"><input type="checkbox" id="onlyWrong"> Only questions I got wrong last time</label>
+<label class="note ow"><input type="checkbox" id="keepOrd"> Keep original order (no shuffling of questions or choices)</label>
 <span style="flex:1"></span><span class="note" id="avail"></span><button class="btn" id="go">Start quiz</button></div>
 </div>
 
@@ -134,13 +135,14 @@ function pool(){
   if([...c.options].some(o=>o.value==v))c.value=v;
   $('go').disabled=!p.length;return p;
 }
-$('onlyWrong').onchange=pool;
+$('onlyWrong').onchange=pool;$('keepOrd').checked=st.get('keep',false);$('keepOrd').onchange=()=>st.set('keep',$('keepOrd').checked);
 function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const KO=()=>$('keepOrd').checked;
 function start(list){
-  run=shuf(list).map(q=>({q,ord:shuf([0,1,2,3,4]),pick:null,done:false}));ans={};
+  const ko=KO();run=(ko?list.slice().sort((a,b)=>a.id-b.id):shuf(list)).map(q=>({q,ord:ko?[0,1,2,3,4]:shuf([0,1,2,3,4]),pick:null,done:false}));ans={};$('nw').textContent=ko?'Restart':'New shuffle';
   $('setup').style.display='none';$('setup2').style.display='none';$('setup3').style.display='none';$('tabs').style.display='none';$('sc').style.display='';$('sc').classList.add('on');$('fin').style.display='none';render();upd();scrollTo(0,0);
 }
-$('go').onclick=()=>{let p=pool();const v=$('cnt').value;if(v!=='all')p=shuf(p).slice(0,+v);start(p)};
+$('go').onclick=()=>{let p=pool();const v=$('cnt').value;if(v!=='all')p=(KO()?p.slice().sort((a,b)=>a.id-b.id):shuf(p)).slice(0,+v);start(p)};
 $('nw').onclick=()=>{if(mode==='rat')startR(run.map(r=>({q:r.q,dir:r.dir})));else start(run.map(r=>r.q))};
 $('bk').onclick=$('ra').onclick=()=>{$('tabs').style.display='';$(mode==='rat'?'setup2':mode==='th'?'setup3':'setup').style.display='block';$('sc').classList.remove('on');$('fin').style.display='none';$('list').innerHTML='';pool();scrollTo(0,0)};
 $('rw').onclick=()=>{const w=run.filter(r=>!r.ok);if(!w.length)return;if(mode==='rat')startR(w.map(r=>({q:r.q,dir:r.dir})));else start(w.map(r=>r.q))};

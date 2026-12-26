@@ -86,8 +86,8 @@ body{font-size:15.5px}.wrap{padding:12px 10px 70px}
 <div class="ttl">Chapters</div><div class="chips" id="chs"></div>
 <div class="ttl">Sources</div><div class="chips" id="srcs"></div>
 <div class="row"><label class="note">Questions:</label><select id="cnt"></select>
-<label class="note ow"><input type="checkbox" id="onlyWrong"> Only questions I got wrong last time</label>
 <label class="note ow"><input type="checkbox" id="keepOrd"> Keep original order (no shuffling of questions or choices)</label>
+<label class="note ow"><input type="checkbox" id="onlyWrong"> Only questions I got wrong last time</label>
 <span style="flex:1"></span><span class="note" id="avail"></span><button class="btn" id="go">Start quiz</button></div>
 </div>
 
@@ -131,7 +131,7 @@ function pool(){
   if($('onlyWrong').checked)p=p.filter(q=>wrongIds.includes(q.id));
   $('avail').textContent=p.length+' questions available';
   const c=$('cnt'),v=c.value;c.innerHTML='';
-  [['all','All ('+p.length+')'],...[10,20,30,50,100].filter(n=>n<p.length).map(n=>[n,n+' random'])].forEach(([a,b])=>{const o=document.createElement('option');o.value=a;o.textContent=b;c.appendChild(o)});
+  [['all','All ('+p.length+')'],...[10,20,30,50,100].filter(n=>n<p.length).map(n=>[n,n+' questions'])].forEach(([a,b])=>{const o=document.createElement('option');o.value=a;o.textContent=b;c.appendChild(o)});
   if([...c.options].some(o=>o.value==v))c.value=v;
   $('go').disabled=!p.length;return p;
 }
